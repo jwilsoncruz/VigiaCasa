@@ -46,7 +46,7 @@ header,main,footer{max-width:1400px}main{grid-template-columns:3fr 1fr}@media(ma
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
 <details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><button id="test">Enviar foto de prueba</button></details>
 </aside></main>
-<footer><p>Versión 3.3, 25/12/2026 23:10</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 3.4, 25/12/2026 23:19</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -124,7 +124,7 @@ const dc=document.createElement('canvas'),dx=dc.getContext('2d');
 function lit(v){if(!$('night').checked)return v;dc.width=v.videoWidth;dc.height=v.videoHeight;dx.filter='brightness(1.9) contrast(1.2)';dx.drawImage(v,0,0);return dc}
 function touches(k,[a,b,w,h],q){const z=q.r;if(!z)return true;let l=a/k.v.videoWidth,r=(a+w)/k.v.videoWidth;const t=b/k.v.videoHeight,u=(b+h)/k.v.videoHeight;if($('mirror').checked)[l,r]=[1-r,1-l];return l<z[0]+z[2]&&r>z[0]&&t<z[1]+z[3]&&u>z[1]}
 function siren(){audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),n=audio.currentTime;o.type='square';for(let i=0;i<8;i++)o.frequency.setValueAtTime(i%2?650:1100,n+i*.3);o.connect(audio.destination);o.start();o.stop(n+2.4)}
-function bar(){const chip=(id,on,t)=>{$(id).textContent=t;$(id).className=on?'on':''},r=[rec,contRec].some(q=>q?.state=='recording');
+function bar(){if(!$('sRec'))return;const chip=(id,on,t)=>{$(id).textContent=t;$(id).className=on?'on':''},r=[rec,contRec].some(q=>q?.state=='recording');
  chip('sRec',r,r?'● REC':'Sin grabar');chip('sArm',armed,armed?'Vigilancia activada':'Vigilancia apagada');chip('sLive',!!peer,peer?'En vivo':'Sin transmisión');chip('sCam',cams.length>0,'Cámaras: '+cams.length);$('clock').textContent=new Date().toLocaleTimeString('es-BO')}
 setInterval(bar,500);
 function draw(){
@@ -180,7 +180,7 @@ const au=m=>db.transaction('a',m).objectStore('a');
 const store=m=>db.transaction('e',m).objectStore('e');
 function add(blob,label){if(!db)return;store('readwrite').put({id:Date.now()+Math.random(),blob,label}).onsuccess=list}
 function list(){const q=store('readonly').getAll();q.onsuccess=()=>{
- let n=0,o=0;const all=q.result.reverse().filter(e=>{const ok=e.label=='Continua'?++n<=24:++o<=60;if(!ok)store('readwrite').delete(e.id);return ok});
+ let n=0,o=0;if(!$('gal'))return;const all=q.result.reverse().filter(e=>{const ok=e.label=='Continua'?++n<=24:++o<=60;if(!ok)store('readwrite').delete(e.id);return ok});
  $('gal').querySelectorAll('[src]').forEach(n=>URL.revokeObjectURL(n.src));$('empty').hidden=all.length>0;
  $('gal').replaceChildren(...all.map(e=>{const d=document.createElement('div'),vid=e.blob.type.startsWith('video'),m=document.createElement(vid?'video':'img'),a=document.createElement('a'),b=document.createElement('button');
   m.src=a.href=URL.createObjectURL(e.blob);m.controls=vid;m.alt=e.label;a.download='vigia-'+Math.floor(e.id)+(vid?(e.blob.type.includes('mp4')?'.mp4':'.webm'):'.jpg');a.textContent='Descargar ';b.textContent='Borrar';b.onclick=()=>pinOk()&&(store('readwrite').delete(e.id).onsuccess=list);
@@ -218,10 +218,11 @@ if(location.hash.startsWith('#ver=')){
  m.style.display='block';m.innerHTML='<div id="state">Conectando con la cámara…</div><video id="rv" autoplay muted playsinline controls style="width:100%;background:#000"></video><div class="row"><button class="main" id="snd">Escuchar audio</button><button id="again">Reconectar</button></div>';
  $('snd').onclick=()=>{const r=$('rv');r.muted=!r.muted;r.play();$('snd').textContent=r.muted?'Escuchar audio':'Silenciar'};
  $('again').onclick=()=>location.reload();
- const me=new Peer();let got=false;
- me.on('open',()=>me.connect(id));
- me.on('call',q=>{q.answer();q.on('stream',s=>{got=true;$('rv').srcObject=s;say('En vivo')});q.on('close',()=>say('La transmisión terminó.',true))});
- me.on('error',()=>say('La cámara no está transmitiendo. Revisa la PC y pulsa Reconectar.',true));
- setTimeout(()=>got||say('Sin respuesta. Pulsa Reconectar o prueba con otra red.',true),15000);
+ let got=false,step='No se llegó al servidor de conexión. Revisa el internet del celular.';
+ const me=new Peer(),bad=t=>say(t,true);
+ me.on('open',()=>{step='La PC no responde. Verifica que diga “Transmitiendo” y que la pestaña esté visible.';say('1 de 3: buscando tu PC…');const n=me.connect(id);n.on('open',()=>{step='Se encontró la PC, pero la red bloquea el video. Prueba con el celular en el mismo wifi que la PC.';say('2 de 3: PC encontrada, pidiendo video…')})});
+ me.on('call',q=>{q.answer();q.on('stream',s=>{got=true;$('rv').srcObject=s;$('rv').play().catch(()=>{});say('3 de 3: en vivo')});q.on('close',()=>bad('La transmisión terminó.'));q.peerConnection?.addEventListener('iceconnectionstatechange',()=>{if(q.peerConnection?.iceConnectionState=='failed'){got=false;bad(step)}})});
+ me.on('error',e=>bad(e.type=='peer-unavailable'?'La PC no está transmitiendo con este enlace. En la PC inicia la transmisión y escanea el QR nuevo.':step+' ('+e.type+')'));
+ setTimeout(()=>got||bad(step),20000);
 }
 </script></body></html>

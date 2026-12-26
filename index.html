@@ -49,6 +49,7 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 <div class="box"><label>Cámara<select id="dev"></select></label>
 <label>Disparar alarma con<select id="mode"><option value="person">Personas</option><option value="motion">Cualquier movimiento</option><option value="both">Persona en movimiento</option></select></label>
 <label>Sensibilidad de movimiento<input id="sens" type="range" min="1" max="10" value="6"></label>
+<label>Sensibilidad de personas (más alta detecta mejor a niños)<input id="psens" type="range" min="1" max="10" value="7"></label>
 <label>Segundos para salir antes de vigilar<input id="delay" type="number" min="0" value="10"></label>
 <label>Duración del video (segundos)<input id="dur" type="number" min="5" max="60" value="15"></label>
 <label><input id="cont" type="checkbox"> Grabación continua (tramos de 5 min, guarda las últimas 2 horas)</label>
@@ -58,9 +59,9 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 <label><input id="sched" type="checkbox"> Vigilar solo en este horario</label><div class="row"><input id="from" type="time" value="22:00"><input id="to" type="time" value="06:00"></div>
 <label>PIN para desactivar (opcional)<input id="pin" type="password" inputmode="numeric"></label></details></div>
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
-<details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar, /alarma, /silencio y notas de voz</label></details>
+<details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar, /desactivar, /alarma, /silencio y notas de voz</label></details>
 </aside></main>
-<footer><p>Versión 4.1, 26/12/2026 12:06</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 4.3, 26/12/2026 12:28</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -70,7 +71,7 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
 const s=document.createElement('canvas');s.width=64;s.height=48;const sx=s.getContext('2d',{willReadFrequently:true});
 let stream,model,armed=false,armAt=0,prev,motion=false,people=[],lastP=0,drag,rec,recTimer,lastAlert=0,busy=false,audio,hits=0;
-const keys=['mode','cont','sens','delay','dur','siren','notif','night','mirror','sched','from','to','pin','token','chat','bot'];
+const keys=['mode','cont','psens','sens','delay','dur','siren','notif','night','mirror','sched','from','to','pin','token','chat','bot'];
 try{const o=JSON.parse(localStorage.vigia||'{}');keys.forEach(k=>{if(k in o)$(k)[$(k).type=='checkbox'?'checked':'value']=o[k]});}catch(e){}
 const save=()=>{try{localStorage.vigia=JSON.stringify(Object.fromEntries(keys.map(k=>[k,$(k).type=='checkbox'?$(k).checked:$(k).value])))}catch(e){}};
 keys.forEach(k=>$(k).onchange=save);
@@ -136,6 +137,14 @@ function detectMotion(k){
 }
 const dc=document.createElement('canvas'),dx=dc.getContext('2d');
 function lit(v){if(!$('night').checked)return v;dc.width=v.videoWidth;dc.height=v.videoHeight;dx.filter='brightness(1.9) contrast(1.2)';dx.drawImage(v,0,0);return dc}
+const zc=document.createElement('canvas');
+async function seek(k){const min=.75-$('psens').value*.05,src=lit(k.v),W=k.v.videoWidth,H=k.v.videoHeight,ok=p=>p.class=='person'&&p.score>=min;
+ let out=(await model.detect(src)).filter(ok);
+ for(const z of k.zones){let[a,b,w,h]=z.r;if($('mirror').checked)a=1-a-w;
+  const x0=Math.max(0,a-w*.25)*W,y0=Math.max(0,b-h*.25)*H,cw=Math.min(W-x0,w*1.5*W),ch=Math.min(H-y0,h*1.5*H),s=640/Math.max(cw,ch);
+  zc.width=cw*s;zc.height=ch*s;zc.getContext('2d').drawImage(src,x0,y0,cw,ch,0,0,zc.width,zc.height);
+  out=out.concat((await model.detect(zc)).filter(ok).map(p=>({class:p.class,score:p.score,bbox:[x0+p.bbox[0]/s,y0+p.bbox[1]/s,p.bbox[2]/s,p.bbox[3]/s]})))}
+ return out}
 function touches(k,[a,b,w,h],q){const z=q.r;if(!z)return true;let l=a/k.v.videoWidth,r=(a+w)/k.v.videoWidth;const t=b/k.v.videoHeight,u=(b+h)/k.v.videoHeight;if($('mirror').checked)[l,r]=[1-r,1-l];const area=Math.max(0,Math.min(r,z[0]+z[2])-Math.max(l,z[0]))*Math.max(0,Math.min(u,z[1]+z[3])-Math.max(t,z[1]));return area>.25*Math.min((r-l)*(u-t),z[2]*z[3])}
 let sirenNow;
 function siren(){audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),n=audio.currentTime;o.type='square';for(let i=0;i<8;i++)o.frequency.setValueAtTime(i%2?650:1100,n+i*.3);o.connect(audio.destination);sirenNow?.stop();sirenNow=o;o.onended=()=>sirenNow=null;o.start();o.stop(n+2.4)}
@@ -160,7 +169,7 @@ function continuous(){
 async function tick(){
  if(!stream)return;continuous();const ready=cams.filter(k=>k.v.readyState>1);ready.forEach(detectMotion);
  if(model&&!busy&&ready.length&&Date.now()-lastP>500){busy=true;lastP=Date.now();const k=ready[turn++%ready.length];
-  try{const all=(await model.detect(lit(k.v))).filter(p=>p.class=='person'&&p.score>.6);k.seen=all.length;k.people=all.filter(p=>(k.zones.length?k.zones:[general]).some(z=>touches(k,p.bbox,z)))}finally{busy=false}}
+  try{const all=await seek(k);k.seen=all.length;k.people=all.filter(p=>(k.zones.length?k.zones:[general]).some(z=>touches(k,p.bbox,z)))}finally{busy=false}}
  if(!armed||!stream)return;
  const wait=Math.ceil((armAt-Date.now())/1000);if(wait>0)return say('La vigilancia empieza en '+wait+' s');
  if(!inSchedule())return say('Vigilancia en espera del horario.');
@@ -252,9 +261,10 @@ async function speak(id){
 addEventListener('pointerdown',()=>{audio=audio||new AudioContext();audio.resume()});
 async function order(t){
  if(t=='/alarma'){audio=audio||new AudioContext();await Promise.race([audio.resume(),new Promise(r=>setTimeout(r,800))]);if(audio.state!='running')return reply('La PC bloqueó el sonido. Haz un clic en la página de VigíaCasa y repite /alarma.');sound(general.s=='none'?{s:'both',msg:general.msg}:general);return reply('Alarma sonando en la PC. Escribe /silencio para detenerla.')}
+ if(t.split(' ')[0]=='/desactivar'){const pin=$('pin').value.trim().toLowerCase();if(pin&&t.split(/\s+/)[1]!==pin)return reply('PIN requerido. Escribe: /desactivar seguido de tu PIN.');armed=false;hush();$('arm').textContent='🛡️ Activar vigilancia';say('Vigilancia desactivada desde Telegram.');return reply('Vigilancia desactivada.')}
  if(t=='/silencio'){hush();return reply('Sonido detenido.')}
  if(t=='/estado')return reply('Cámaras: '+cams.length+'. Vigilancia: '+(armed?'activada':'apagada')+'.');
- if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /estado, /activar, /alarma, /silencio o enviarme una nota de voz');
+ if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /estado, /activar, /desactivar, /alarma, /silencio o enviarme una nota de voz');
  if(!stream)return reply('No hay cámaras encendidas en la PC.');
  if(t=='/activar'){if(!armed)$('arm').click();return reply('Vigilancia activada.')}
  if(t=='/foto'){draw();return c.toBlob(b=>telegram(b,'Foto pedida'),'image/jpeg',.85)}

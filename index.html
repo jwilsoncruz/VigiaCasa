@@ -46,7 +46,7 @@ header,main,footer{max-width:1400px}main{grid-template-columns:3fr 1fr}@media(ma
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
 <details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar</label></details>
 </aside></main>
-<footer><p>Versión 3.7, 26/12/2026 00:51</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 3.8, 26/12/2026 11:17</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -122,7 +122,7 @@ function detectMotion(k){
 }
 const dc=document.createElement('canvas'),dx=dc.getContext('2d');
 function lit(v){if(!$('night').checked)return v;dc.width=v.videoWidth;dc.height=v.videoHeight;dx.filter='brightness(1.9) contrast(1.2)';dx.drawImage(v,0,0);return dc}
-function touches(k,[a,b,w,h],q){const z=q.r;if(!z)return true;let l=a/k.v.videoWidth,r=(a+w)/k.v.videoWidth;const t=b/k.v.videoHeight,u=(b+h)/k.v.videoHeight;if($('mirror').checked)[l,r]=[1-r,1-l];return l<z[0]+z[2]&&r>z[0]&&t<z[1]+z[3]&&u>z[1]}
+function touches(k,[a,b,w,h],q){const z=q.r;if(!z)return true;let l=a/k.v.videoWidth,r=(a+w)/k.v.videoWidth;const t=b/k.v.videoHeight,u=(b+h)/k.v.videoHeight;if($('mirror').checked)[l,r]=[1-r,1-l];const area=Math.max(0,Math.min(r,z[0]+z[2])-Math.max(l,z[0]))*Math.max(0,Math.min(u,z[1]+z[3])-Math.max(t,z[1]));return area>.25*Math.min((r-l)*(u-t),z[2]*z[3])}
 function siren(){audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),n=audio.currentTime;o.type='square';for(let i=0;i<8;i++)o.frequency.setValueAtTime(i%2?650:1100,n+i*.3);o.connect(audio.destination);o.start();o.stop(n+2.4)}
 function bar(){if(!$('sRec'))return;const chip=(id,on,t)=>{$(id).textContent=t;$(id).className=on?'on':''},r=[rec,contRec].some(q=>q?.state=='recording');
  chip('sRec',r,r?'● REC':'Sin grabar');chip('sArm',armed,armed?'Vigilancia activada':'Vigilancia apagada');chip('sLive',!!peer,peer?'En vivo':'Sin transmisión');chip('sCam',cams.length>0,'Cámaras: '+cams.length);$('clock').textContent=new Date().toLocaleTimeString('es-BO')}
@@ -145,7 +145,7 @@ function continuous(){
 async function tick(){
  if(!stream)return;continuous();const ready=cams.filter(k=>k.v.readyState>1);ready.forEach(detectMotion);
  if(model&&!busy&&ready.length&&Date.now()-lastP>500){busy=true;lastP=Date.now();const k=ready[turn++%ready.length];
-  try{const all=(await model.detect(lit(k.v))).filter(p=>p.class=='person'&&p.score>.45);k.seen=all.length;k.people=all.filter(p=>(k.zones.length?k.zones:[general]).some(z=>touches(k,p.bbox,z)))}finally{busy=false}}
+  try{const all=(await model.detect(lit(k.v))).filter(p=>p.class=='person'&&p.score>.6);k.seen=all.length;k.people=all.filter(p=>(k.zones.length?k.zones:[general]).some(z=>touches(k,p.bbox,z)))}finally{busy=false}}
  if(!armed||!stream)return;
  const wait=Math.ceil((armAt-Date.now())/1000);if(wait>0)return say('La vigilancia empieza en '+wait+' s');
  if(!inSchedule())return say('Vigilancia en espera del horario.');
@@ -230,7 +230,7 @@ async function order(t){
  await reply('Grabando 10 segundos…');film();
 }
 setInterval(async()=>{
- if(!$('bot').checked||!$('token').value||!$('chat').value){first=true;return}
+ if(!$('bot')?.checked||!$('token').value||!$('chat').value){first=true;return}
  if(asking)return;asking=true;
  try{const j=await(await api('getUpdates?offset='+off)).json();
   for(const u of j.result||[]){off=u.update_id+1;const m=u.message;if(!first&&m?.text&&String(m.chat.id)==$('chat').value.trim())await order(m.text.trim().toLowerCase())}

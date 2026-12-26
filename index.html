@@ -21,14 +21,28 @@ dialog{max-width:460px;background:var(--p);color:var(--t);border:0;border-radius
 header,main,footer{max-width:1400px}main{grid-template-columns:3fr 1fr}@media(max-width:760px){main{grid-template-columns:1fr}}summary{cursor:pointer;font-weight:700;padding:4px 0}
 #qr[hidden]{display:none!important}
 #view.zoom canvas{width:200%}#view:fullscreen{display:flex;flex-direction:column;justify-content:center}
+#nav{position:sticky;top:0;z-index:9;display:flex;gap:8px;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:8px}
+#nav button{border:0;border-bottom:3px solid var(--k);white-space:nowrap;font-weight:700;background:var(--p)}
+#step{padding:8px 12px;border-radius:10px;border:1px dashed var(--a);margin-bottom:8px;font-weight:700}
+.box{border-left:5px solid var(--k,var(--m));animation:in .4s both}.box h3,.box>summary{color:var(--k,inherit)}
+button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transform:translateY(-2px);filter:brightness(1.2)}button:active{transform:scale(.95)}
+#cam,#arm{font-size:17px;padding:12px 18px}#arm{background:#2f9e62;border-color:#2f9e62;color:#fff}#arm.armed{background:var(--r);border-color:var(--r)}
+#off{border-color:#e06666}#shot,#recb{border-color:#4dabf7}
+.next{animation:glow 1.4s infinite}#sRec.on{animation:blink 1s infinite}#state.alarm{animation:shake .4s 4,blink .8s infinite}
+#view{border:3px solid transparent;transition:border-color .3s}#view.armed{border-color:#2f9e62;animation:radar 2s infinite}#view.hot{border-color:var(--r)}
+.flash{outline:3px solid var(--k);outline-offset:3px}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@keyframes glow{50%{box-shadow:0 0 0 7px #ffb00055}}@keyframes blink{50%{opacity:.55}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes radar{50%{box-shadow:0 0 18px #2f9e62}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>🛡️ VigíaCasa</h1><button id="help">Guía rápida</button></header>
 <main><section>
 <div class="bar"><span id="sRec"></span><span id="sArm"></span><span id="sLive"></span><span id="sCam"></span><span id="clock"></span></div>
 <div id="state">Sin cámaras. Pulsa “Agregar cámara”.</div>
 <div id="view"><canvas id="c" width="640" height="480"></canvas></div>
-<div class="row"><button class="main" id="cam">➕ Agregar cámara</button><button id="off">⏻ Apagar todo</button><button class="main" id="arm">🛡️ Activar vigilancia</button><button id="shot">📷 Tomar foto</button><button id="recb">⏺ Grabar</button><button id="full">⛶ Pantalla completa</button><button id="clr">▭ Borrar zonas</button><button id="zoom">🔍 Vista 1 / 4</button><button id="tsir">🔔 Probar alarma</button></div>
-<div class="box" style="margin-top:12px"><h3>Zonas y sonidos</h3><p>Arrastra sobre la imagen para crear hasta 4 zonas por cámara.</p><div id="zl"></div></div>
+<div class="row"><button class="main" id="cam">➕ Agregar cámara</button><button id="off">🔌 Apagar todo</button><button class="main" id="arm">🛡️ Activar vigilancia</button><button id="shot">📷 Tomar foto</button><button id="recb">⏺ Grabar</button><button id="full">📺 Pantalla completa</button><button id="clr">❌ Borrar zonas</button><button id="zoom">🔍 Vista 1 / 4</button><button id="tsir">🔔 Probar alarma</button></div>
+<div class="box" style="margin-top:12px"><h3>Zonas y sonidos</h3><p>Arrastra sobre la imagen para crear hasta 4 zonas por cámara. Arrastra una esquina para cambiar el tamaño, o el centro para moverla.</p><div id="zl"></div></div>
 <div class="box"><h3>Cámaras (hasta 4)</h3><div id="cams">Elige una cámara en la lista y pulsa “Agregar cámara”.</div></div>
 <div class="box"><h3>Eventos guardados</h3><div id="gal"></div><p id="empty">Aún no hay eventos. Aquí aparecerán fotos y videos.</p><button id="wipe">Borrar todo</button></div>
 </section><aside>
@@ -44,9 +58,9 @@ header,main,footer{max-width:1400px}main{grid-template-columns:3fr 1fr}@media(ma
 <label><input id="sched" type="checkbox"> Vigilar solo en este horario</label><div class="row"><input id="from" type="time" value="22:00"><input id="to" type="time" value="06:00"></div>
 <label>PIN para desactivar (opcional)<input id="pin" type="password" inputmode="numeric"></label></details></div>
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
-<details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar</label></details>
+<details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar y notas de voz</label></details>
 </aside></main>
-<footer><p>Versión 3.8, 26/12/2026 11:17</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 4.0, 26/12/2026 12:02</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -131,7 +145,7 @@ function draw(){
  if(!stream)return;const m=$('mirror').checked;x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.font='20px sans-serif';x.lineWidth=3;
  cams.forEach((k,i)=>{const[X,Y,W,H]=tile(i),sw=k.v.videoWidth||640,sh=k.v.videoHeight||480;
   x.save();x.translate(m?X+W:X,Y);if(m)x.scale(-1,1);x.filter=$('night').checked?'brightness(1.9) contrast(1.2)':'none';x.drawImage(k.v,0,0,W,H);x.restore();
-  k.zones.forEach(z=>{x.strokeStyle=x.fillStyle='#ffb000';x.strokeRect(X+z.r[0]*W,Y+z.r[1]*H,z.r[2]*W,z.r[3]*H);x.fillText(z.n,X+z.r[0]*W+4,Y+z.r[1]*H+20)});
+  k.zones.forEach(z=>{x.strokeStyle=x.fillStyle='#ffb000';x.strokeRect(X+z.r[0]*W,Y+z.r[1]*H,z.r[2]*W,z.r[3]*H);x.fillText(z.n,X+z.r[0]*W+12,Y+z.r[1]*H+24);const[a,b,w,q]=z.r;[[a,b],[a+w,b],[a,b+q],[a+w,b+q]].forEach(([u,v])=>x.fillRect(X+u*W-7,Y+v*H-7,14,14))});
   k.people.forEach(p=>{let[a,b,w,h]=p.bbox;a*=W/sw;w*=W/sw;b*=H/sh;h*=H/sh;if(m)a=W-a-w;x.strokeStyle='#ff4040';x.strokeRect(X+a,Y+b,w,h)});
   x.fillStyle='#000a';x.fillRect(X,Y+H-32,W,32);x.fillStyle='#fff';x.fillText(k.name+'  '+new Date().toLocaleString('es-BO')+(k.motion?'  Movimiento':''),X+8,Y+H-9);
  });
@@ -187,12 +201,20 @@ function list(){const q=store('readonly').getAll();q.onsuccess=()=>{
   d.append(m,document.createTextNode(e.label+', '+new Date(e.id).toLocaleString('es-BO')),document.createElement('br'),a,b);return d}))}}
 $('wipe').onclick=()=>pinOk()&&confirm('¿Borrar todos los eventos?')&&(store('readwrite').clear().onsuccess=list);
 const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height]};
-c.onpointerdown=e=>{drag=pos(e);c.setPointerCapture(e.pointerId)};
-c.onpointerup=e=>{if(!drag)return;const p=pos(e),i=(drag[0]/640|0)+2*(drag[1]/480|0),k=cams[i];
- if(k){const[X,Y,W,H]=tile(i),f=(v,o,s)=>Math.min(1,Math.max(0,(v-o)/s)),a=f(drag[0],X,W),b=f(drag[1],Y,H),q=f(p[0],X,W),r=f(p[1],Y,H);
-  if(Math.abs(q-a)>.05&&Math.abs(r-b)>.05){if(k.zones.length>=4)say('Máximo 4 zonas por cámara.',true);else{k.zones.push({n:'Zona '+(k.zones.length+1),s:'both',msg:MSG,key:k.id+'-'+Date.now(),r:[Math.min(a,q),Math.min(b,r),Math.abs(q-a),Math.abs(r-b)]});saveZ();zonesUI()}}}drag=null};
-$('tsir').onclick=()=>sound(general);zonesUI();
-let z=0;$('zoom').onclick=()=>{const n=cams.length;if(n<2)return say('Agrega otra cámara para cambiar de vista.');z=(z+1)%(n+1);$('view').classList.toggle('zoom',z>0);const i=z-1;c.style.transform=z?`translate(${-(i%2)*50}%,${n>2?-(i>>1)*50:0}%)`:'';c.style.transformOrigin='0 0';$('view').style.aspectRatio=z?'4/3':''};
+let ed;
+const cl=v=>Math.min(1,Math.max(0,v));
+const rel=(i,p)=>{const[X,Y,W,H]=tile(i);return[cl((p[0]-X)/W),cl((p[1]-Y)/H)]};
+c.onpointerdown=e=>{const p=pos(e),i=(p[0]/640|0)+2*(p[1]/480|0),k=cams[i];if(!k)return;c.setPointerCapture(e.pointerId);
+ const[x0,y0]=rel(i,p);ed={k,i,a:[x0,y0]};
+ for(const z of [...k.zones].reverse()){const[a,b,w,h]=z.r;
+  for(const[cx,cy,ox,oy]of[[a,b,a+w,b+h],[a+w,b,a,b+h],[a,b+h,a+w,b],[a+w,b+h,a,b]])if(Math.abs(x0-cx)<.05&&Math.abs(y0-cy)<.06)return ed={k,i,z,a:[ox,oy]};
+  if(x0>a&&x0<a+w&&y0>b&&y0<b+h)return ed={k,i,z,move:[x0-a,y0-b]}}
+};
+c.onpointermove=e=>{if(!ed)return;const[q,r]=rel(ed.i,pos(e));let z=ed.z;
+ if(ed.move){const[,,w,h]=z.r;z.r=[Math.min(1-w,Math.max(0,q-ed.move[0])),Math.min(1-h,Math.max(0,r-ed.move[1])),w,h];return}
+ const[a,b]=ed.a,n=[Math.min(a,q),Math.min(b,r),Math.abs(q-a),Math.abs(r-b)];if(n[2]<.05||n[3]<.05)return;
+ if(!z){if(ed.k.zones.length>=4)return say('Máximo 4 zonas por cámara.',true);z=ed.z={n:'Zona '+(ed.k.zones.length+1),s:'both',msg:MSG,key:ed.k.id+'-'+Date.now(),r:n};ed.k.zones.push(z)}else z.r=n};
+c.onpointerup=c.onpointercancel=()=>{if(ed?.z){saveZ();zonesUI()}ed=null};
 $('clr').onclick=()=>{if(!pinOk())return;cams.forEach(k=>k.zones=[]);saveZ();zonesUI()};$('full').onclick=()=>$('view').requestFullscreen?.();
 const tg=t=>$('tgMsg').textContent=t;
 $('find').onclick=async()=>{
@@ -221,6 +243,11 @@ async function film(){
   if(!(await api(mp4?'sendVideo':'sendDocument',f)).ok)await reply('No pude enviar el video.')
  }finally{a?.getTracks().forEach(t=>t.stop());filming=false}
 }
+async function speak(id){
+ const j=await(await api('getFile?file_id='+id)).json();if(!j.ok)return reply('No pude recibir el audio.');
+ hush();player=new Audio('https://api.telegram.org/file/bot'+$('token').value+'/'+j.result.file_path);
+ try{await player.play();await reply('Tu audio está sonando en la PC.')}catch(e){await reply('La PC no pudo reproducirlo. Haz un clic en la página de VigíaCasa y vuelve a enviarlo.')}
+}
 async function order(t){
  if(t=='/estado')return reply('Cámaras: '+cams.length+'. Vigilancia: '+(armed?'activada':'apagada')+'.');
  if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /estado o /activar');
@@ -233,7 +260,7 @@ setInterval(async()=>{
  if(!$('bot')?.checked||!$('token').value||!$('chat').value){first=true;return}
  if(asking)return;asking=true;
  try{const j=await(await api('getUpdates?offset='+off)).json();
-  for(const u of j.result||[]){off=u.update_id+1;const m=u.message;if(!first&&m?.text&&String(m.chat.id)==$('chat').value.trim())await order(m.text.trim().toLowerCase())}
+  for(const u of j.result||[]){off=u.update_id+1;const m=u.message;if(first||!m||String(m.chat.id)!=$('chat').value.trim())continue;const v=m.voice||m.audio;if(v)await speak(v.file_id);else if(m.text)await order(m.text.trim().toLowerCase())}
   if(j.ok){if(first)tg('Listo: escribe /foto a tu bot desde cualquier lugar.');first=false}}catch(e){}
  asking=false;
 },3000);
@@ -273,5 +300,18 @@ if(location.hash.startsWith('#ver=')){
  me.on('error',e=>{clearTimeout(wait);retry(e.type=='peer-unavailable'?'La PC no está transmitiendo con este enlace.':e.type=='network'?'El celular perdió la conexión con el servidor.':step+' ('+e.type+')')});
  me.on('call',()=>{try{sessionStorage.removeItem('vigiaN')}catch(e){}});
  $('again').onclick=()=>{try{sessionStorage.removeItem('vigiaN')}catch(e){}location.reload()};
+}
+
+if($('sRec')){
+ const nav=document.createElement('nav');nav.id='nav';const st=document.createElement('div');st.id='step';
+ const top=()=>$('view').scrollIntoView({behavior:'smooth',block:'center'});
+ const sec=[['🎥 Cámara',null,'#ffb000'],['🎯 Zonas','Zonas y sonidos','#f59f00'],['📼 Eventos','Eventos guardados','#4dabf7'],['📱 En vivo','Ver y escuchar','#b197fc'],['✈️ Telegram','Aviso a tu celular','#38d9a9'],['📷 Mis cámaras','Cámaras (hasta','#ff8787']];
+ sec.forEach(([t,title,col])=>{const el=title&&[...document.querySelectorAll('.box')].find(b=>b.querySelector('h3,summary')?.textContent.includes(title));el?.style.setProperty('--k',col);
+  const b=document.createElement('button');b.textContent=t;b.style.setProperty('--k',col);b.onclick=()=>{if(!el)return top();if(el.tagName=='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)};nav.append(b)});
+ document.querySelector('main section').prepend(nav,st);$('view').before($('cam').parentElement);$('cam').parentElement.style.margin='0 0 8px';
+ setInterval(()=>{const on=cams.length>0,al=$('state').className=='alarm';
+  $('cam').classList.toggle('next',!on);$('arm').classList.toggle('next',on&&!armed);$('arm').classList.toggle('armed',armed);
+  $('view').classList.toggle('armed',armed&&!al);$('view').classList.toggle('hot',al);
+  st.textContent=!on?'👉 Paso 1: pulsa “Agregar cámara”.':!armed?'👉 Paso 2: marca tus zonas si quieres. Paso 3: pulsa “Activar vigilancia”.':'🛡️ Tu casa está vigilada.'},500);
 }
 </script></body></html>

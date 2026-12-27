@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Año Nuevo 2027 (TV lite)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061329'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23f2d287'%3E27%3C/text%3E%3Ccircle cx='52' cy='11' r='4' fill='%23ff6b5e'/%3E%3Ccircle cx='12' cy='13' r='3' fill='%2338c6a0'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cuenta regresiva Año Nuevo 2027">
+<meta property="og:description" content="Recibamos juntos el 2027, país por país.">
+<meta property="og:image" content="https://jwilsoncruz.github.io/MultiRegresiva/og.png">
+<style>
+*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
+body{background:#061329;color:#f6f1e6;font-family:Arial,sans-serif;text-align:center;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 2vw}
+body.fin{background:#3a1029}
+h1{font:400 4vh Georgia,serif;color:#e8c878}
+svg{width:11vh;display:block;margin:0 auto}
+#city{font:400 8vh Georgia,serif}#sub{font-size:3vh}
+#clock{display:flex;justify-content:center}
+#clock div{width:20vw;margin:2vh 1vw;padding:1vh 0;background:#102a4c;border:2px solid #e8c878;border-radius:12px;font-size:2.5vh}
+#clock b{display:block;font-size:9vw;color:#f2d287}
+#big,#party{display:none;color:#f2d287;font-weight:bold;line-height:1.1}
+#big{font-size:36vh}#party b{font-size:28vh;display:block}#party p{font-size:6vh}
+.ten #clock,.party #clock{display:none}.ten #big,.party #party{display:block}
+#uvas{height:4vh;font-size:4vh;color:#9ccc3c}
+#zones{display:flex;justify-content:center;font-size:2vh}
+#zones div{width:12vw;padding:1vh 0}#zones div.on{background:#4a3410}#zones svg{width:5vh}
+button{font-size:2.2vh;margin:0 4px;padding:1vh 1.5vw;background:#0b1f3b;color:#fff;border:2px solid #e8c87877;border-radius:8px}
+button:focus{border-color:#fff;background:#6b4810}
+footer{font-size:1.8vh;margin-top:1vh}a{color:#e8c878}
+#help{display:none;position:fixed;left:15vw;right:15vw;top:20vh;background:#0a1a33;border:2px solid #e8c878;padding:4vh;font-size:3vh;z-index:3}
+i.c{position:fixed;top:-3vh;width:1vw;height:2vh;display:none;animation:caer 4s linear infinite}
+.party i.c{display:block}
+@keyframes caer{to{transform:translateY(106vh) rotate(360deg)}}
+</style></head><body>
+<h1 id="brand"></h1>
+<main><div id="flag"></div><div id="city"></div><p id="sub"></p>
+<div id="clock"><div><b id="d"></b>días</div><div><b id="h"></b>horas</div><div><b id="m"></b>minutos</div><div><b id="s"></b>segundos</div></div>
+<div id="big"></div><div id="party"><b id="year"></b><p id="msg"></p></div>
+<div id="uvas"></div></main>
+<div><div id="zones"></div>
+<p style="margin-top:1vh"><button id="bT" autofocus>Ensayo</button><button id="bS">Activar sonido</button><button id="bF">Pantalla completa</button><button id="bH">Guía rápida</button></p>
+<footer>Versión TV lite 1.0, 26/12/2026 21:43 (Bolivia). Un producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/">Jedis Web Solution</a></footer></div>
+<div id="help">1. Presiona OK en <b>Pantalla completa</b>.<br>2. Presiona <b>Activar sonido</b>.<br>3. Prueba con <b>Ensayo</b> y vuelve a presionarlo para salir.<br>4. Revisa que la hora del televisor sea correcta.<br><br>Presiona Guía rápida otra vez para cerrar.</div>
+<script>
+const $=id=>document.getElementById(id);
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const O=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const G=(p,c)=>`<polygon points="${p}" fill="${c}"/>`;
+const H=s=>s.split(' ').map((c,i,a)=>R(0,i*4/a.length,6,4/a.length+.02,'#'+c)).join('');
+const V=s=>s.split(' ').map((c,i)=>R(i*2,0,2.02,4,'#'+c)).join('');
+const FL={BO:H('d52b1e f9e300 007934'),PE:V('d91023 fff d91023'),CO:H('fcd116 fcd116 003893 ce1126'),EC:H('fd0 fd0 034ea2 ed1c24')+O(3,2,.65,'#8a6a3a'),VE:H('fcd116 00247d cf142b')+'<path d="M1.8 2.6Q3 1.4 4.2 2.6" fill="none" stroke="#fff" stroke-width=".22" stroke-dasharray=".2 .15"/>',PY:H('d52b1e fff 0038a8')+O(3,2,.4,'#7a9a3a'),CL:H('fff d52b1e')+R(0,0,2,2,'#0039a6')+G('1,.4 1.15,.85 1.6,.85 1.24,1.12 1.37,1.55 1,1.3 .63,1.55 .76,1.12 .4,.85 .85,.85','#fff'),AR:H('74acdf fff 74acdf')+O(3,2,.45,'#f6b40e'),UY:H('fff 0038a8 fff 0038a8 fff 0038a8 fff 0038a8 fff')+R(0,0,2.4,2.2,'#fff')+O(1.2,1.1,.65,'#fcd116'),BR:R(0,0,6,4,'#009b3a')+G('3,.4 5.5,2 3,3.6 .5,2','#fedf00')+O(3,2,.9,'#002776'),PA:R(0,0,6,4,'#fff')+R(3,0,3,2,'#d21034')+R(0,2,3,2,'#005293')+O(1.5,1,.45,'#005293')+O(4.5,3,.45,'#d21034'),CR:H('002b7f fff ce1126 ce1126 fff 002b7f'),GT:V('4997d0 fff 4997d0')+O(3,2,.5,'#5a8f3c'),MX:V('006847 fff ce1126')+O(3,2,.5,'#8c6239'),CU:H('002a8f fff 002a8f fff 002a8f')+G('0,0 3,2 0,4','#cf142b')+O(.95,2,.4,'#fff'),DO:R(0,0,6,4,'#002d62')+R(3,0,3,2,'#ce1126')+R(0,2,3,2,'#ce1126')+R(2.6,0,.8,4,'#fff')+R(0,1.6,6,.8,'#fff'),US:H('b22234 fff b22234 fff b22234 fff b22234')+R(0,0,2.8,2.29,'#3c3b6e')+O(.7,.6,.2,'#fff')+O(2,.6,.2,'#fff')+O(1.35,1.15,.2,'#fff')+O(.7,1.7,.2,'#fff')+O(2,1.7,.2,'#fff'),ES:H('aa151b f1bf00 f1bf00 aa151b')};
+const Z={'America/La_Paz':['Bolivia','BO',-4],'America/Lima':['Perú','PE',-5],'America/Bogota':['Colombia','CO',-5],'America/Guayaquil':['Ecuador','EC',-5],'America/Caracas':['Venezuela','VE',-4],'America/Asuncion':['Paraguay','PY',-3],'America/Santiago':['Chile','CL',-3],'America/Argentina/Buenos_Aires':['Argentina','AR',-3],'America/Montevideo':['Uruguay','UY',-3],'America/Sao_Paulo':['Brasil','BR',-3],'America/Panama':['Panamá','PA',-5],'America/Costa_Rica':['Costa Rica','CR',-6],'America/Guatemala':['Guatemala','GT',-6],'America/Mexico_City':['México','MX',-6],'America/Havana':['Cuba','CU',-5],'America/Santo_Domingo':['Rep. Dominicana','DO',-4],'America/New_York':['Miami y Nueva York','US',-5],'Europe/Madrid':['España','ES',1]};
+const cfg={brand:'Juntos recibimos el Año Nuevo',msg:'¡Feliz Año Nuevo!',year:'2027',date:'2027-01-01T00:00',main:'America/La_Paz',rot:8,lock:2,zones:['America/La_Paz','America/Lima','America/Bogota','America/Argentina/Buenos_Aires','America/Santiago','America/Mexico_City','America/New_York','Europe/Madrid']};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('cr27')||'{}'))}catch(e){}
+const base=Date.parse(cfg.date+':00Z'),T=z=>base-Z[z][2]*36e5,flag=c=>'<svg viewBox="0 0 6 4">'+FL[c]+'</svg>';
+const all=[cfg.main].concat(cfg.zones.filter(z=>z!==cfg.main)).sort((a,b)=>T(a)-T(b));
+let shift=0,ac=null,last='',zh='';
+function set(id,v){const e=$(id);if(e.textContent!==String(v))e.textContent=v}
+function beep(f,d){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const two=n=>(n<10?'0':'')+n;
+function tick(){
+ const now=Date.now()+shift,rem=z=>T(z)-now,w=cfg.lock*6e4,m=rem(cfg.main);
+ const near=all.filter(z=>rem(z)<=w&&rem(z)>-6e4).sort((a,b)=>rem(a)-rem(b))[0];
+ const z=(m<=w&&m>-6e5)?cfg.main:near||all[Math.floor(Date.now()/(cfg.rot*1000))%all.length];
+ const r=rem(z),sec=Math.max(0,Math.ceil(r/1000)),party=r<=0&&r>-(z===cfg.main?6e5:6e4);
+ const cls=party?'party':sec>0&&sec<=10?'ten fin':sec>0&&sec<=60?'fin':'';
+ if(document.body.className!==cls)document.body.className=cls;
+ if($('flag').getAttribute('data-z')!==z){$('flag').setAttribute('data-z',z);$('flag').innerHTML=flag(Z[z][1])}
+ set('city',Z[z][0]);set('sub',party?'Ya es medianoche':sec===0?'Aquí ya lo celebramos':sec<=10?'¡Todos juntos!':'Faltan para la medianoche');
+ set('d',two(Math.floor(sec/86400)));set('h',two(Math.floor(sec/3600)%24));set('m',two(Math.floor(sec/60)%60));set('s',two(sec%60));
+ set('big',sec);set('uvas',sec>0&&sec<=12?'● '.repeat(sec):'');
+ const key=z+(party?'P':sec);
+ if(key!==last){last=key;if(party)beep(1047,1.2);else if(sec>0&&sec<=10)beep(sec<=3?880:520,.2)}
+ const h=all.map(x=>{const t=new Date(now+Z[x][2]*36e5).toISOString().slice(11,16);return '<div class="'+(x===z?'on':'')+'">'+flag(Z[x][1])+Z[x][0]+'<br>'+t+'</div>'}).join('');
+ if(h!==zh)$('zones').innerHTML=zh=h;
+}
+$('brand').textContent=cfg.brand;$('msg').textContent=cfg.msg;$('year').textContent=cfg.year;
+for(let i=0;i<24;i++){const c=document.createElement('i');c.className='c';c.style.left=i*4.2+'vw';c.style.background=['#e8c878','#ff6b5e','#38c6a0','#5aa9ff'][i%4];c.style.animationDelay=-(i*7%24)/6+'s';document.body.appendChild(c)}
+$('bT').onclick=()=>{shift=shift?0:T(cfg.main)-Date.now()-15000;last='';$('bT').textContent=shift?'Terminar ensayo':'Ensayo';tick()};
+$('bS').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep(660,.2);$('bS').textContent='Sonido activado'}catch(e){$('bS').textContent='TV sin sonido web'}};
+$('bF').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)f.call(d)};
+$('bH').onclick=()=>{const h=$('help');h.style.display=h.style.display==='block'?'none':'block'};
+tick();setInterval(tick,250);
+</script></body></html>

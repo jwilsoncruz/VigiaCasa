@@ -61,8 +61,9 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
 <details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar, /desactivar, /alarma, /silencio y notas de voz</label></details>
 </aside></main>
-<footer><p>Versión 5.3, 27/12/2026 16:48</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 6.0, 27/12/2026 22:47</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@vdoninja/sdk@1.6.2/vdoninja-sdk.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
@@ -261,7 +262,7 @@ addEventListener('pointerdown',()=>{audio=audio||new AudioContext();audio.resume
 async function order(t){
  if(t=='/alarma'){audio=audio||new AudioContext();await Promise.race([audio.resume(),new Promise(r=>setTimeout(r,800))]);if(audio.state!='running')return reply('La PC bloqueó el sonido. Haz un clic en la página de VigíaCasa y repite /alarma.');sound(general.s=='none'?{s:'both',msg:general.msg}:general);return reply('Alarma sonando en la PC. Escribe /silencio para detenerla.')}
  if(t.split(' ')[0]=='/desactivar'){const pin=$('pin').value.trim().toLowerCase();if(pin&&t.split(/\s+/)[1]!==pin)return reply('PIN requerido. Escribe: /desactivar seguido de tu PIN.');armed=false;hush();$('arm').textContent='🛡️ Activar vigilancia';say('Vigilancia desactivada desde Telegram.');return reply('Vigilancia desactivada.')}
- if(t=='/envivo')return reply(liveOn()?'Míralo aquí (espera unos segundos): '+viewUrl():'La PC bloqueó la ventana. Inicia la transmisión en la PC y vuelve a pedir /envivo.')
+ if(t=='/envivo')return reply(await liveOn()?'Míralo aquí (espera unos segundos): '+viewUrl():'No se pudo iniciar. Revisa que la cámara esté encendida en la PC.')
  if(t=='/silencio'){hush();return reply('Sonido detenido.')}
  if(t=='/estado')return reply('Cámaras: '+cams.length+'. Vigilancia: '+(armed?'activada':'apagada')+'.');
  if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /envivo, /estado, /activar, /desactivar, /alarma, /silencio o enviarme una nota de voz');
@@ -283,19 +284,22 @@ $('help').onclick=()=>$('guide').showModal();
 try{if(!localStorage.vigiaG&&!location.hash.startsWith('#ver=')){$('guide').showModal();localStorage.vigiaG=1}}catch(e){}
 
 let peer=null;
-function liveOff(){peer?.close();peer=null;$('live').textContent='Iniciar transmisión';$('link').hidden=$('copy').hidden=$('qr').hidden=true;$('liveMsg').textContent='Transmisión apagada.'}
+let outS,micS,starting=false;
+function liveOff(){peer?.disconnect();peer=null;outS?.getTracks().forEach(t=>t.stop());micS?.getTracks().forEach(t=>t.stop());outS=micS=null;$('live').textContent='Iniciar transmisión';$('link').hidden=$('copy').hidden=$('qr').hidden=true;$('liveMsg').textContent='Transmisión apagada.'}
 const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let vk;function keys2(n){try{vk=!n&&(vk||JSON.parse(localStorage.vigiaVDO||'null'))}catch(e){}vk=vk||{id:'vigia'+hex(8),pw:hex(8)};try{localStorage.vigiaVDO=JSON.stringify(vk)}catch(e){}return vk}
 const viewUrl=()=>{const k=keys2();return'https://vdo.ninja/?view='+k.id+'&password='+k.pw+'&videobitrate=800'};
-function liveOn(){
- if(peer&&!peer.closed)return true;const k=keys2();
- $('view').scrollIntoView({block:'center'});
- peer=window.open('https://vdo.ninja/?push='+k.id+'&password='+k.pw+'&screenshare&autostart','vigiaVivo','width=520,height=460');
- if(!peer){$('liveMsg').textContent='El navegador bloqueó la ventana. Permite las ventanas emergentes y pulsa otra vez.';return false}
- $('live').textContent='Detener transmisión';$('link').value=viewUrl();$('link').hidden=$('copy').hidden=false;
+async function liveOn(){
+ if(peer)return true;if(starting)return false;
+ if(!stream){$('liveMsg').textContent='Primero agrega una cámara.';return false}
+ starting=true;const k=keys2();let note='',sdk;$('liveMsg').textContent='Conectando…';
+ try{outS=c.captureStream(15);
+  try{micS=await navigator.mediaDevices.getUserMedia({audio:true});outS.addTrack(micS.getAudioTracks()[0])}catch(e){note=' Sin audio: no se pudo usar el micrófono.'}
+  sdk=new VDONinjaSDK({password:k.pw,salt:'vdo.ninja'});await sdk.connect();await sdk.publish(outS,{streamID:k.id});peer=sdk;
+ }catch(e){sdk?.disconnect();liveOff();$('liveMsg').textContent='No se pudo transmitir: '+(e.message||e);starting=false;return false}
+ starting=false;$('live').textContent='Detener transmisión';$('link').value=viewUrl();$('link').hidden=$('copy').hidden=false;
  try{const q=qrcode(0,'M');q.addData(viewUrl());q.make();$('qr').src=q.createDataURL(6,24);$('qr').hidden=false}catch(e){}
- $('liveMsg').textContent='En la ventana nueva, elige compartir la PESTAÑA “VigíaCasa” y pulsa Compartir. No cierres ni minimices. Luego escanea el QR.';return true}
-setInterval(()=>{if(peer?.closed)liveOff()},1000);
+ $('liveMsg').textContent='Transmitiendo. Escanea el QR con tu celular.'+note;return true}
 $('live').onclick=()=>peer?pinOk()&&liveOff():liveOn();
 $('copy').onclick=()=>{$('link').select();navigator.clipboard?.writeText($('link').value);$('liveMsg').textContent='Enlace copiado.'};
 $('newkey').onclick=()=>{if(!pinOk())return;liveOff();keys2(true);$('liveMsg').textContent='Enlace nuevo creado. El anterior ya no sirve.'};

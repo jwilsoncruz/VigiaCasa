@@ -1,4 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Orbitron:wght@600;800&display=swap">
 <title>VigíaCasa: videovigilancia con tu webcam</title>
 <meta name="description" content="Detector de movimiento y personas con alarma, fotos y video, desde tu webcam.">
 <meta property="og:title" content="VigíaCasa"><meta property="og:description" content="Tu webcam vigila: detecta movimiento y personas.">
@@ -35,6 +36,23 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 @keyframes glow{50%{box-shadow:0 0 0 7px #ffb00055}}@keyframes blink{50%{opacity:.55}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes radar{50%{box-shadow:0 0 18px #2f9e62}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:#050b14;--p:#0b1726cc;--t:#dff6ff;--m:#14506b;--c:#22d3ee}
+body{background:radial-gradient(ellipse at 50% -10%,#10375a 0,transparent 60%),linear-gradient(#22d3ee0d 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#22d3ee0d 1px,transparent 1px) 0 0/34px 100%,var(--bg);background-attachment:fixed;font-family:'Exo 2',system-ui,sans-serif}
+h1,h3,summary,#clock,#state,#nav button{font-family:Orbitron,'Exo 2',system-ui,sans-serif;letter-spacing:.04em}
+h1{font-size:1.8rem;text-shadow:0 0 14px var(--c)}header{border-bottom:1px solid #22d3ee55}
+.box{border:1px solid #22d3ee33;border-left:3px solid var(--k,var(--c));border-radius:4px 18px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0007,inset 0 0 24px #22d3ee0f}
+#nav{background:#050b14ee}#nav button{font-size:12px;box-shadow:0 4px 14px -8px var(--k)}
+button,select,input{border-color:#22d3ee55;background:#0b1d30}button{border-radius:3px 12px}button:hover{box-shadow:0 0 16px #22d3ee88}
+button.main{background:linear-gradient(135deg,#22d3ee,#3b82f6);border:0;color:#03121f}
+#arm{background:linear-gradient(135deg,#34d399,#0d9488);color:#03140f;border:0}#arm.armed{background:linear-gradient(135deg,#fb7185,#dc2626);color:#fff}
+#state{background:linear-gradient(90deg,#0e4a66,#0b172600);border-left:4px solid var(--c);border-radius:2px}#state.alarm{background:linear-gradient(90deg,#dc2626,#7f1d1d55);border-color:#fca5a5}
+.bar span{background:#0b1d30;border:1px solid #22d3ee44;text-transform:uppercase;font-size:11px;letter-spacing:.08em}.bar span.on{background:#0e4a66;box-shadow:0 0 12px #22d3ee66}#sRec.on{background:#dc2626}
+#clock{color:var(--c);text-shadow:0 0 10px var(--c)}#step{background:#ffb00012}
+#view{border:1px solid #22d3ee88;border-radius:4px;box-shadow:0 0 30px #22d3ee33}
+#view::after{content:"";position:absolute;inset:8px;pointer-events:none;--l:linear-gradient(var(--c),var(--c));background:var(--l) 0 0/34px 3px,var(--l) 0 0/3px 34px,var(--l) 100% 0/34px 3px,var(--l) 100% 0/3px 34px,var(--l) 0 100%/34px 3px,var(--l) 0 100%/3px 34px,var(--l) 100% 100%/34px 3px,var(--l) 100% 100%/3px 34px;background-repeat:no-repeat}
+#view.armed::before{content:"";position:absolute;left:0;right:0;height:90px;top:-90px;pointer-events:none;background:linear-gradient(transparent,#22d3ee44);border-bottom:1px solid var(--c);animation:scan 3.5s linear infinite}
+#view.armed{border-color:#34d399}#view.hot{border-color:#f87171;box-shadow:0 0 36px #dc2626aa}
+@keyframes scan{to{top:100%}}footer{opacity:.8}
 </style></head><body>
 <header><h1>🛡️ VigíaCasa</h1><button id="help">Guía rápida</button></header>
 <main><section>
@@ -61,7 +79,7 @@ button{transition:transform .15s,filter .15s,box-shadow .15s}button:hover{transf
 <div class="box"><h3>Ver y escuchar en vivo</h3><button class="main" id="live">Iniciar transmisión</button><p id="liveMsg">Enciende la cámara y luego inicia la transmisión.</p><img id="qr" hidden alt="Código QR del enlace en vivo" style="display:block;width:100%;max-width:260px;margin:0 auto 8px;background:#fff;border-radius:8px"><input id="link" readonly hidden style="width:100%"><div class="row"><button id="copy" hidden>Copiar enlace</button><button id="newkey">Cambiar enlace</button></div></div>
 <details class="box"><summary>✈️ Aviso a tu celular (Telegram)</summary><p>1. Pega el token. 2. Escribe “hola” a tu bot. 3. Pulsa Conectar.</p><label>Token del bot<input id="token" type="password"></label><label>Chat ID<input id="chat"></label><div class="row"><button class="main" id="find">Conectar</button><button id="test">Enviar foto de prueba</button></div><p id="tgMsg" role="status"></p><label><input id="bot" type="checkbox"> Responder a mis mensajes: /foto, /video, /estado, /activar, /desactivar, /alarma, /silencio y notas de voz</label></details>
 </aside></main>
-<footer><p>Versión 6.1, 27/12/2026 22:52</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
+<footer><p>Versión 7.1, 28/12/2026 08:48</p><p>Producto de <a href="https://jwilsoncruz.github.io/JedisWebSolutions/" target="_blank" rel="noopener">Jedis Web Solution</a></p></footer>
 <dialog id="guide"><h3>Guía de inicio rápido</h3><ol><li>Pulsa <b>Agregar cámara</b> y acepta el permiso. Para sumar otra, elígela en la lista y pulsa de nuevo. Ponle nombre a cada una.</li><li>Arrastra sobre la imagen para crear zonas y elige el sonido, voz o audio de cada una en “Zonas y sonidos”.</li><li>Elige con qué se dispara la alarma.</li><li>Pulsa <b>Activar vigilancia</b> y sal antes de que termine la cuenta.</li><li>Para mirar desde tu celular, pulsa <b>Iniciar transmisión</b>, escanea el código QR (o copia el enlace). Toca <b>Escuchar audio</b>.</li><li>Revisa y descarga los eventos abajo.</li></ol><p>Deja el equipo enchufado, sin suspenderse y con esta pestaña visible. Telegram: crea un bot con @BotFather, escríbele un mensaje y averigua tu Chat ID con @userinfobot.</p><p>Avisa a quienes viven o visitan tu casa que hay cámara.</p><form method="dialog"><button class="main">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@vdoninja/sdk@1.6.2/vdoninja-sdk.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -113,6 +131,7 @@ async function start(){
  const sel=$('dev').value;if(sel&&cams.some(k=>k.id==sel))return say('Esa cámara ya está agregada. Elige otra en la lista.',true);
  try{const G=v=>navigator.mediaDevices.getUserMedia({video:v}),s=await G({width:640,height:480,...(sel&&{deviceId:{exact:sel}})}).catch(e=>{if(e.name=='NotAllowedError')throw e;return G(sel?{deviceId:{exact:sel}}:true)}),id=s.getVideoTracks()[0].getSettings().deviceId,v=document.createElement('video');
   v.muted=true;v.playsInline=true;v.srcObject=s;await v.play();
+  try{localStorage.vigiaCam=id}catch(e){}
   cams.push({s,v,id,name:names[id]||'Cámara '+(cams.length+1),zones:zonesOf(id),people:[],hits:0});layout();await devices();say('Cargando detector de personas…');
   try{model=model||await cocoSsd.load();say(armed?'Vigilando.':'Cámaras listas: '+cams.length+'. Vigilancia desactivada.')}catch(e){$('mode').value='motion';say('No cargó el detector de personas. Queda el detector de movimiento.')}
  }catch(e){const why={NotAllowedError:'El permiso de cámara está bloqueado. Pulsa el icono a la izquierda de la dirección, permite Cámara y recarga.',NotReadableError:'La cámara está ocupada por otro programa o Windows no la puede leer. Cierra Brave y el grabador, o reinicia la PC.',NotFoundError:'Windows no encuentra ninguna cámara. Revisa la conexión.',OverconstrainedError:'La cámara elegida ya no está disponible. Recarga la página y elígela otra vez.',AbortError:'La cámara no respondió. Desconéctala, conéctala de nuevo y reinicia la PC.'}[e.name]||'No se pudo abrir la cámara.';say(why+' ['+e.name+']',true)}
@@ -263,9 +282,11 @@ async function order(t){
  if(t=='/alarma'){audio=audio||new AudioContext();await Promise.race([audio.resume(),new Promise(r=>setTimeout(r,800))]);if(audio.state!='running')return reply('La PC bloqueó el sonido. Haz un clic en la página de VigíaCasa y repite /alarma.');sound(general.s=='none'?{s:'both',msg:general.msg}:general);return reply('Alarma sonando en la PC. Escribe /silencio para detenerla.')}
  if(t.split(' ')[0]=='/desactivar'){const pin=$('pin').value.trim().toLowerCase();if(pin&&t.split(/\s+/)[1]!==pin)return reply('PIN requerido. Escribe: /desactivar seguido de tu PIN.');armed=false;hush();$('arm').textContent='🛡️ Activar vigilancia';say('Vigilancia desactivada desde Telegram.');return reply('Vigilancia desactivada.')}
  if(t=='/envivo')return reply(await liveOn()?'Míralo aquí (espera unos segundos): '+viewUrl():'No se pudo iniciar. Revisa que la cámara esté encendida en la PC.')
+ if(t=='/apagarvivo'){liveOff();return reply('Transmisión en vivo apagada. La vigilancia sigue como estaba.')}
+ if(t=='/camara'){if(stream)return reply('La cámara ya está encendida.');await start();return reply(stream?'Cámara encendida.':'No se pudo abrir la cámara: '+$('state').textContent)}
  if(t=='/silencio'){hush();return reply('Sonido detenido.')}
  if(t=='/estado')return reply('Cámaras: '+cams.length+'. Vigilancia: '+(armed?'activada':'apagada')+'.');
- if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /envivo, /estado, /activar, /desactivar, /alarma, /silencio o enviarme una nota de voz');
+ if(!['/foto','/video','/activar'].includes(t))return reply('Puedes pedirme: /foto, /video (10 segundos con audio), /envivo, /apagarvivo, /camara, /estado, /activar, /desactivar, /alarma, /silencio o enviarme una nota de voz');
  if(!stream)return reply('No hay cámaras encendidas en la PC.');
  if(t=='/activar'){if(!armed)$('arm').click();return reply('Vigilancia activada.')}
  if(t=='/foto'){draw();return c.toBlob(b=>telegram(b,'Foto pedida'),'image/jpeg',.85)}
@@ -280,6 +301,7 @@ setInterval(async()=>{
  asking=false;
 },3000);
 $('bot').addEventListener('change',async()=>{if($('bot').checked)try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){tg('Sin permiso de micrófono: los videos irán sin sonido.')}});
+setTimeout(async()=>{if(!$('dev')||cams.length)return;await devices();try{const d=localStorage.vigiaCam;if([...$('dev').options].some(o=>o.value==d))$('dev').value=d}catch(e){}if(!cams.length)start()},800);
 $('help').onclick=()=>$('guide').showModal();
 try{if(!localStorage.vigiaG&&!location.hash.startsWith('#ver=')){$('guide').showModal();localStorage.vigiaG=1}}catch(e){}
 
